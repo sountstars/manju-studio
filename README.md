@@ -12,6 +12,8 @@
 ![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
+[快速开始](#快速开始) · [三种用法](#三种用法) · [剧本格式](#剧本格式) · [角色一致性](#角色一致性是怎么做的) · [请作者喝杯咖啡](#请作者喝杯咖啡)
+
 <img src="docs/demo.gif" width="270" alt="演示：404的订单">
 
 <sub>上面这部 32 秒的《404 的订单》：Claude 把三句话的故事拆成 6 个镜头，免费的 Pollinations 出图，macOS 自带语音配音。没有用任何付费服务。</sub>
@@ -183,6 +185,14 @@ npm run ui      # 界面测试 12 项：无头 Chrome 真实点击（不弹窗�
 - 生成内容请遵守平台规则和法律法规；发布 AI 生成的视频时，按平台要求标注「AI 生成」
 - Pollinations 免费出图带有小水印，本项目不会去除
 - 不要用真实人物的照片、姓名做角色
+
+## 请作者喝杯咖啡
+
+漫剧工坊免费、开源，以后也一直是。
+
+如果它帮你省下了几天剪辑时间，或者做出了一条爆款，愿意的话可以用支付宝扫码请作者喝杯咖啡 ☕，多少都是心意。不方便也完全没关系：点个 ⭐ Star、提个 Issue、或者分享给做短剧的朋友，一样很开心。
+
+<img src="docs/donate/alipay.png" width="260" alt="支付宝收款码" />
 
 ## 许可证
 
