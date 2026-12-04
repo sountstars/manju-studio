@@ -345,6 +345,13 @@ export class Studio extends EventEmitter {
     const installed = await installedVoices(engine);
     const auto = assignVoices(p.drama.characters.map(c => ({ ...c, voice: p.voices[c.name] || c.voice })), engine, installed);
     p.voiceMap = { engine, ...auto, ...(p.voices.旁白 ? { 旁白: p.voices.旁白 } : {}) };
+    const speakers = new Set(shots.flatMap(s => s.lines.map(l => l.speaker)));
+    const used = [...speakers].map(n => p.voiceMap[n] || p.voiceMap.旁白);
+    if (new Set(used).size < used.length) {
+      this.log(p, 'warn', 'voice', '', engine === 'say'
+        ? '本机中文音色不够，有角色共用了同一个声音。可在「系统设置 → 辅助功能 → 朗读内容 → 系统声音 → 管理声音」里添加中文音色，或在「角色与配音」里手动指定'
+        : '有角色共用了同一个声音，可在「角色与配音」里手动指定');
+    }
     mkdirSync(join(dir, 'voice'), { recursive: true });
     const rate = cfg.tts.rate || 1;
     const vSig = s => sig([s.lines, s.lines.map(l => p.voiceMap[l.speaker] || p.voiceMap.旁白), engine, rate]);

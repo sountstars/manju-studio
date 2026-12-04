@@ -11,6 +11,7 @@ import { createApp } from '../src/web/server.js';
 import { SCREENPLAY_TEMPLATE } from '../src/script.js';
 import { Studio } from '../src/studio.js';
 import { duration, run } from '../src/util.js';
+import { installedVoices } from '../src/voices.js';
 import { startMock } from './mock-providers.mjs';
 
 const mock = await startMock();
@@ -63,7 +64,10 @@ try {
     const kinds = p.ledger.map(l => l.kind);
     assert.ok(kinds.includes('llm') && kinds.filter(k => k === 'video').length === 3, '账本记了大模型和视频');
     assert.equal(p.ledger.find(l => l.kind === 'llm').qty, 3200);
-    assert.ok(p.voiceMap.苏小满 && p.voiceMap.苏小满 !== p.voiceMap.白狐, '不同角色不同音色');
+    const zh = (await installedVoices(tts)).filter(v => v.locale === 'zh_CN').length;
+    // CI 的 macOS 只装了一个中文音色，分不开时应该提示用户，而不是悄悄重复
+    if (zh >= 3) assert.ok(p.voiceMap.苏小满 && p.voiceMap.苏小满 !== p.voiceMap.白狐, '不同角色不同音色');
+    else assert.ok(p.logs.some(l => /共用了同一个声音/.test(l.msg)), '音色不够时要提示');
     step(`故事 → 成片：${p.drama.episodes[0].shots.length} 镜 ${total.toFixed(1)} 秒，视频任务 3 个，花费 ¥${p.ledger.reduce((a, l) => a + l.cost, 0).toFixed(2)}`);
 
     // 2. 再跑一次：什么都不重做，也不花钱

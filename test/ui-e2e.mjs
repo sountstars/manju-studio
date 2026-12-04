@@ -127,8 +127,9 @@ try {
   await until(`document.querySelectorAll('.char img').length === 2`, 8000, '角色设定图');
   if (process.platform === 'darwin') {
     await until(`document.querySelector('[data-voice="林晚"] option[value="Tingting"], [data-voice="林晚"] option:nth-child(2)')`, 8000, '音色列表');
-    const v = await js(`return [...document.querySelector('[data-voice="林晚"]').options].map(o => o.value).find(x => x.startsWith('Sandy')) || ''`);
-    assert.ok(v, '本机应有 Sandy 音色');
+    // CI 机器上的中文音色可能只有一两个，选列表里最后一个
+    const v = await js(`return [...document.querySelector('[data-voice="林晚"]').options].map(o => o.value).filter(Boolean).at(-1) || ''`);
+    assert.ok(v, '音色列表不应为空');
     await type('[data-voice="林晚"]', v);
     await waitFor(() => st.get(id).voices.林晚 === v, 8000, '配音保存');
   }
@@ -140,7 +141,7 @@ try {
   await click('button::一键成片');
   await waitFor(() => st.get(id).status === 'done' && st.get(id).outputs.e1, 120000, '成片完成');
   const p1 = st.get(id);
-  assert.ok(p1.voiceMap.林晚.startsWith('Sandy') || process.platform !== 'darwin', '用了选定的音色');
+  if (process.platform === 'darwin') assert.equal(p1.voiceMap.林晚, st.get(id).voices.林晚, '用了选定的音色');
   await go(`/p/${id}/out`);
   await until(`document.querySelector('.out video')`);
   await until(`document.querySelector('.out video').readyState >= 1 && document.querySelector('.out video').duration > 5`, 15000, '视频可以播放');

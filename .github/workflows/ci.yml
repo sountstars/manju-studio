@@ -16,7 +16,11 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - uses: FedericoCarboni/setup-ffmpeg@v3
+      # setup-ffmpeg 不支持 Apple 芯片，macOS 用 brew
+      - if: runner.os != 'macOS'
+        uses: FedericoCarboni/setup-ffmpeg@v3
+      - if: runner.os == 'macOS'
+        run: brew install ffmpeg
       # 外部服务（大模型、出图、Seedance / 万相 / 可灵）都用本地模拟服务器
       - run: npm test
       - run: node src/cli.js --help && node src/cli.js doctor
