@@ -14,5 +14,5 @@
    ```
 3. 推广：
    - 标题可以用「不写一行代码、不花一分钱，三句话做一部 AI 漫剧」
-   - 小红书、抖音直接发成片，评论区放仓库链接；掘金、知乎、V2EX 发图文（附竞品对比表）
+   - 小红书、抖音直接发成片，评论区放仓库链接；掘金、知乎、V2EX 发图文（附项目优点和成片截图）
    - 提交到 awesome 列表：awesome-manyu、awesome-mcp-servers；MCP 目录：mcpservers.org、glama.ai、smithery.ai
