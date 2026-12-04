@@ -1,0 +1,22 @@
+{
+  "name": "manju-studio",
+  "version": "0.1.0",
+  "description": "漫剧工坊：开源 AI 短剧 / 动态漫画生成器。故事或剧本 → 角色设定 → 分镜 → 配音 → 成片，角色一致性、断点续跑、费用预估、剪映 / FCPXML 导出。零依赖，不填任何 Key 也能出片",
+  "type": "module",
+  "bin": { "manju": "src/cli.js" },
+  "files": ["src", "skills", ".claude-plugin", "docs"],
+  "scripts": {
+    "start": "node src/cli.js serve",
+    "test": "node --test test/unit.test.mjs",
+    "e2e": "node test/e2e.mjs",
+    "ui": "node test/ui-e2e.mjs"
+  },
+  "engines": { "node": ">=22" },
+  "repository": { "type": "git", "url": "git+https://github.com/sountstars/manju-studio.git" },
+  "homepage": "https://github.com/sountstars/manju-studio#readme",
+  "bugs": "https://github.com/sountstars/manju-studio/issues",
+  "publishConfig": { "registry": "https://registry.npmjs.org/", "access": "public" },
+  "keywords": ["ai-drama", "短剧", "漫剧", "动态漫", "ai-comic", "motion-comic", "storyboard", "分镜", "seedance", "kling", "wan", "tts", "ffmpeg", "jianying", "剪映", "fcpxml", "mcp", "claude-code"],
+  "author": "sountstars",
+  "license": "MIT"
+}

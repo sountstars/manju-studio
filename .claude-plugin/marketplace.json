@@ -1,0 +1,8 @@
+{
+  "name": "manju-studio",
+  "owner": { "name": "sountstars", "url": "https://github.com/sountstars" },
+  "description": "AI 短剧 / 漫剧生成：剧本 → 角色设定 → 分镜 → 配音 → 成片",
+  "plugins": [
+    { "name": "manju-studio", "source": "./", "description": "AI 短剧 / 动态漫画生成器，角色一致、可逐镜头重画", "category": "productivity", "keywords": ["video", "短剧", "漫剧", "mcp"] }
+  ]
+}

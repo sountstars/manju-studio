@@ -1,0 +1,17 @@
+{
+  "name": "manju-studio",
+  "version": "0.1.0",
+  "description": "漫剧工坊：AI 短剧 / 动态漫画生成。你写分镜剧本，它出角色设定图、分镜、配音、字幕和成片，可逐镜头重画。内置 MCP 工具和写剧本的技能。",
+  "author": { "name": "sountstars", "url": "https://github.com/sountstars" },
+  "homepage": "https://github.com/sountstars/manju-studio",
+  "repository": "https://github.com/sountstars/manju-studio",
+  "license": "MIT",
+  "keywords": ["ai-drama", "短剧", "漫剧", "storyboard", "video", "tts", "mcp"],
+  "skills": ["./skills/ai-drama"],
+  "mcpServers": {
+    "manju-studio": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/src/cli.js", "mcp"]
+    }
+  }
+}
