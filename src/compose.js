@@ -71,8 +71,11 @@ export function motionOf(camera = '', index = 0) {
   return ['in', 'still', 'right', 'out'][index % 4]; // 「固定」也给一点点运动，不然像幻灯片
 }
 
-/** 在整集视频上一次性烧录所有字幕（分镜片段保持干净，方便导出到剪辑软件） */
-export function burnArgs({ video, subs, out, subY = 0.78 }) {
+/**
+ * 在整集视频上一次性烧录所有字幕（分镜片段保持干净，方便导出到剪辑软件）
+ * label: { png, width } 右上角加「AI 生成」标识，width 是画面宽度
+ */
+export function burnArgs({ video, subs, out, subY = 0.78, label }) {
   const args = ['-y', '-v', 'error', '-i', video];
   for (const s of subs) args.push('-i', s.png);
   const chains = [];
@@ -81,7 +84,13 @@ export function burnArgs({ video, subs, out, subY = 0.78 }) {
     chains.push(`[${last}][${i + 1}:v]overlay=x=(W-w)/2:y=H*${subY}-h/2:enable='between(t,${f(s.start)},${f(s.end)})'[v${i}]`);
     last = `v${i}`;
   });
-  if (!subs.length) return ['-y', '-v', 'error', '-i', video, '-c', 'copy', out];
+  if (label) {
+    const m = Math.round(label.width * 0.03);
+    args.push('-i', label.png);
+    chains.push(`[${subs.length + 1}:v]scale=${Math.round(label.width / 6 / 2) * 2}:-2[lb]`, `[${last}][lb]overlay=x=W-w-${m}:y=${m}[vl]`);
+    last = 'vl';
+  }
+  if (!chains.length) return ['-y', '-v', 'error', '-i', video, '-c', 'copy', out];
   args.push('-filter_complex', chains.join(';'), '-map', `[${last}]`, '-map', '0:a?', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20',
     '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', out);
   return args;

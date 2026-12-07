@@ -277,6 +277,11 @@ describe('合成与导出', () => {
     assert.equal(a.filter(x => x === '-i').length, 3);
     assert.match(a[a.indexOf('-filter_complex') + 1], /between\(t,1\.000,2\.000\)/);
     assert.ok(burnArgs({ video: 'v', subs: [], out: 'o' }).includes('copy'));
+    const l = burnArgs({ video: 'v', subs: [{ png: '1.png', start: 0, end: 1 }], out: 'o', label: { png: 'ai.png', width: 720 } });
+    assert.equal(l[l.indexOf('-i', l.indexOf('1.png')) + 1], 'ai.png', '标识图排在字幕图后面');
+    assert.match(l[l.indexOf('-filter_complex') + 1], /\[2:v\]scale=120:-2\[lb\];\[v0\]\[lb\]overlay=x=W-w-22:y=22\[vl\]/);
+    assert.equal(l[l.indexOf('-map') + 1], '[vl]');
+    assert.ok(burnArgs({ video: 'v', subs: [], out: 'o', label: { png: 'ai.png', width: 720 } }).includes('-filter_complex'), '只有标识也要叠加');
   });
   test('FCPXML：时间按帧对齐、路径转义', () => {
     const x = fcpxml({ title: 'A&B', clips: [{ file: '/tmp/a b.mp4', name: 's1', duration: 2.5 }, { file: '/tmp/c.mp4', name: 's2', duration: 3 }], width: 720, height: 1280 });

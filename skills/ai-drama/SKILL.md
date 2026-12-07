@@ -6,7 +6,7 @@ description: 用户想做 AI 短剧、漫剧、动态漫画、小说推文视频
 # 生成 AI 短剧 / 漫剧
 
 工具：MCP 的 `make_drama`（新建并生成）、`update_drama`（改剧本或重画某个镜头）、`get_drama`、`list_dramas`。
-没有 MCP 时用命令行：`npx manju-studio new --screenplay 剧本.txt`。
+没有 MCP 时在项目目录用命令行：`node src/cli.js new --screenplay 剧本.txt`。
 
 ## 第 1 步：问清楚（最多问一次，能推断就不问）
 
@@ -45,6 +45,6 @@ description: 用户想做 AI 短剧、漫剧、动态漫画、小说推文视频
 1. `make_drama`，传 `screenplay`、`style`、`aspect`。想先看画面再配音，传 `until: "storyboard"`。
 2. 把成片路径、时长告诉用户；如果有“剧本提示”，简要说明工具改了什么。
 3. 用户说某个镜头不好：用 `update_drama` 的 `redo_shot`（必要时加 `shot_prompt` 英文提示词）重画，其余镜头不会重做。
-4. 提醒用户可以运行 `npx manju-studio` 打开网页后台，逐个镜头挑版本、换配音。
+4. 提醒用户可以在项目目录运行 `node src/cli.js` 打开网页后台，逐个镜头挑版本、换配音；成片默认带「AI 生成」标识，发布到平台不用另外加。
 
 出错时把工具返回的错误原文告诉用户（里面写明了哪一步、哪个镜头、哪个服务、什么原因），不要自己猜。

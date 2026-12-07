@@ -488,6 +488,7 @@ function renderPset() {
       <label class="f"><span>画面比例</span><select id="ps-aspect">${['9:16', '16:9', '1:1'].map(a => `<option ${a === s.aspect ? 'selected' : ''}>${a}</option>`).join('')}</select></label>
       <label class="f"><span>字幕</span><select id="ps-subtitles">${[['burn', '烧录进画面'], ['soft', '字幕轨'], ['none', '不要']].map(([v, n]) => `<option value="${v}" ${v === s.subtitles ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <label class="f"><span>清晰度</span><select id="ps-resolution">${['720p', '1080p'].map(a => `<option ${a === s.resolution ? 'selected' : ''}>${a}</option>`).join('')}</select></label>
+      <label class="f"><span>「AI 生成」标识</span><select id="ps-aiLabel"><option value="1">右上角加上（推荐）</option><option value="0" ${s.aiLabel === false ? 'selected' : ''}>不加</option></select></label>
     </div>
     <label class="f"><span>背景音乐（本机文件的完整路径，可不填）</span><input type="text" id="ps-bgm" value="${esc(s.bgm)}" placeholder="/Users/你/Music/bgm.mp3"></label>
     <div style="display:flex;gap:8px"><button class="btn primary" id="ps-save" ${p.running ? 'disabled' : ''}>保存</button>
@@ -496,7 +497,7 @@ function renderPset() {
   $('#ps-styles').onclick = e => { if (!e.target.dataset.s) return; style = e.target.dataset.s; $('#ps-styles').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.s === style)); };
   $('#ps-save').onclick = async () => {
     try {
-      CUR = await api(`/api/projects/${p.id}/settings`, { method: 'PUT', body: { title: $('#ps-title').value, style, aspect: $('#ps-aspect').value, subtitles: $('#ps-subtitles').value, resolution: $('#ps-resolution').value, bgm: $('#ps-bgm').value } });
+      CUR = await api(`/api/projects/${p.id}/settings`, { method: 'PUT', body: { title: $('#ps-title').value, style, aspect: $('#ps-aspect').value, subtitles: $('#ps-subtitles').value, resolution: $('#ps-resolution').value, aiLabel: $('#ps-aiLabel').value === '1', bgm: $('#ps-bgm').value } });
       renderProject(); toast('已保存');
     } catch (e) { toast(e.message, true); }
   };

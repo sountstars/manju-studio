@@ -32,7 +32,7 @@
 - 💰 **花多少钱心里有数**：生成前估算费用，生成后按实际调用记账，单价可以自己改
 - 🧯 **报错看得懂**：每条错误写明哪一步、哪个镜头、哪个服务、什么原因；Key 填错不会反复重试白白扣费
 - 🔌 **模型随便换**：大模型兼容所有 OpenAI 格式接口（DeepSeek、通义、豆包、Kimi、Ollama、中转站）；出图支持 Pollinations、Seedream、OpenAI；视频支持 Seedance、通义万相、可灵
-- 🎬 **成片拿去就能用**：mp4（烧录字幕）、无字幕版、SRT、封面，还能导出 FCPXML（Final Cut / 达芬奇）和剪映草稿继续精剪
+- 🎬 **成片拿去就能用**：mp4（烧录字幕、自带「AI 生成」标识）、无字幕版、SRT、封面，还能导出 FCPXML（Final Cut / 达芬奇）和剪映草稿继续精剪
 - 📦 **零依赖、装起来简单**：只要 Node 22 和 ffmpeg，Windows / macOS / Linux 都能跑，不用 Docker、数据库
 - 🤖 **人和 AI 都能用**：网页后台、命令行、MCP 工具 + Claude 技能三种用法
 - 📜 **MIT 许可证**：个人、商用都可以
@@ -41,9 +41,7 @@
 
 ```bash
 # 需要 Node 22+ 和 ffmpeg（macOS: brew install ffmpeg；Windows: winget install ffmpeg）
-npx manju-studio
-
-# 或者克隆源码运行（没有任何依赖，不用 npm install）
+# 没有任何依赖，克隆下来直接运行，不用 npm install
 git clone https://github.com/sountstars/manju-studio && cd manju-studio && node src/cli.js
 ```
 
@@ -84,10 +82,12 @@ claude plugin install manju-studio
 其他支持 MCP 的客户端：
 
 ```json
-{ "mcpServers": { "manju-studio": { "command": "npx", "args": ["-y", "manju-studio", "mcp"] } } }
+{ "mcpServers": { "manju-studio": { "command": "node", "args": ["/你克隆的路径/manju-studio/src/cli.js", "mcp"] } } }
 ```
 
 ### 3. 命令行
+
+以下 `manju` 等于 `node src/cli.js`（在项目目录里执行 `npm link` 之后可以直接用 `manju`）：
 
 ```bash
 manju new --screenplay 剧本.txt --style guoman      # 按格式写好的剧本 → 成片
@@ -149,7 +149,7 @@ manju list | manju template | manju doctor
 ├── voice/           每个镜头的配音
 ├── segments/        每个镜头的干净片段（无字幕，导出用）
 └── out/e1/
-    ├── 剧名-第1集.mp4          成片（烧录字幕）
+    ├── 剧名-第1集.mp4          成片（烧录字幕，右上角带「AI 生成」标识）
     ├── 剧名-第1集-无字幕.mp4
     ├── 剧名-第1集.srt
     ├── 剧名-第1集.fcpxml       Final Cut Pro / 达芬奇 Resolve 导入
@@ -182,7 +182,7 @@ npm run ui      # 界面测试 12 项：无头 Chrome 真实点击（不弹窗�
 
 ## 合规提示
 
-- 生成内容请遵守平台规则和法律法规；发布 AI 生成的视频时，按平台要求标注「AI 生成」
+- 生成内容请遵守平台规则和法律法规。按《人工智能生成合成内容标识办法》，成片默认在右上角加「AI 生成」标识（「项目设置」里可以关）；无字幕版留给剪辑软件，不加标识，自己剪完发布时请记得标注
 - Pollinations 免费出图带有小水印，本项目不会去除
 - 不要用真实人物的照片、姓名做角色
 

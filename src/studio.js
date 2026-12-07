@@ -4,6 +4,7 @@
 import { EventEmitter } from 'node:events';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { burnArgs, concat, cover, joinVoiceArgs, motionOf, segmentArgs, softSubArgs, bgmArgs } from './compose.js';
 import { loadConfig, saveConfig, homeDir, withEnv } from './config.js';
 import { charge, estimate as estimateCost } from './cost.js';
@@ -21,6 +22,8 @@ import { assignVoices, installedVoices } from './voices.js';
 export const STAGES = ['script', 'characters', 'storyboard', 'video', 'voice', 'compose'];
 export const STAGE_NAMES = { script: '写剧本', characters: '角色设定图', storyboard: '分镜图', video: '图生视频', voice: '配音', compose: '合成导出' };
 
+// 《人工智能生成合成内容标识办法》要求显式标识，成片默认带上
+const AI_LABEL = fileURLToPath(new URL('./assets/ai-label.png', import.meta.url));
 const now = () => new Date().toISOString();
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
@@ -74,7 +77,7 @@ export class Studio extends EventEmitter {
 
   /**
    * 新建项目。story（故事/小说，需要大模型拆剧本）和 screenplay（按格式写好的剧本，直接解析）二选一
-   * settings: { style, aspect, episodes, shots, subtitles, resolution }
+   * settings: { style, aspect, episodes, shots, subtitles, resolution, aiLabel }
    */
   create({ title, story, screenplay, settings = {} }) {
     if (!String(story || '').trim() && !String(screenplay || '').trim()) throw Object.assign(new Error('请填写故事，或者粘贴剧本'), { status: 400 });
@@ -87,7 +90,7 @@ export class Studio extends EventEmitter {
         style: settings.style || 'anime', aspect: ASPECTS[settings.aspect] ? settings.aspect : '9:16',
         episodes: clampInt(settings.episodes, 1, 20, 1), shots: clampInt(settings.shots, 3, 40, 8),
         subtitles: ['burn', 'soft', 'none'].includes(settings.subtitles) ? settings.subtitles : 'burn',
-        resolution: settings.resolution === '1080p' ? '1080p' : '720p', bgm: settings.bgm || '',
+        resolution: settings.resolution === '1080p' ? '1080p' : '720p', bgm: settings.bgm || '', aiLabel: settings.aiLabel !== false,
       },
       drama: null, warnings: [], voices: {}, assets: {}, shots: {}, outputs: {}, logs: [], ledger: [],
     };
@@ -129,6 +132,7 @@ export class Studio extends EventEmitter {
     if (['burn', 'soft', 'none'].includes(patch.subtitles)) s.subtitles = patch.subtitles;
     if (['720p', '1080p'].includes(patch.resolution)) s.resolution = patch.resolution;
     if (patch.bgm !== undefined) s.bgm = String(patch.bgm || '');
+    if (typeof patch.aiLabel === 'boolean') s.aiLabel = patch.aiLabel;
     if (patch.episodes) s.episodes = clampInt(patch.episodes, 1, 20, s.episodes);
     if (patch.shots) s.shots = clampInt(patch.shots, 3, 40, s.shots);
     if (patch.title) p.title = String(patch.title).slice(0, 60);
@@ -432,18 +436,23 @@ export class Studio extends EventEmitter {
 
       let final = join(outDir, `${name}.mp4`);
       const mode = p.settings.subtitles;
+      const label = p.settings.aiLabel !== false ? { png: AI_LABEL, width: W } : undefined; // 老项目没有这个字段，按默认开
       if (mode === 'burn' && subs.length && findChrome()) {
         this.log(p, 'info', 'compose', ep.title, `烧录 ${subs.length} 条字幕……`);
         const pngDir = join(outDir, 'subs');
         rmSync(pngDir, { recursive: true, force: true });
         mkdirSync(pngDir, { recursive: true });
         const pngs = await renderLines(subs.map(e => e.text), pngDir, W, Math.round(W / 15));
-        await run('ffmpeg', burnArgs({ video: clean, subs: subs.map((e, i) => ({ png: pngs[i], start: e.start, end: e.end })), out: final }));
+        await run('ffmpeg', burnArgs({ video: clean, subs: subs.map((e, i) => ({ png: pngs[i], start: e.start, end: e.end })), out: final, label }));
         rmSync(pngDir, { recursive: true, force: true });
       } else if (mode !== 'none' && subs.length) {
         if (mode === 'burn') this.log(p, 'warn', 'compose', ep.title, '没有找到 Chrome / Edge，字幕改为可开关的软字幕');
-        await run('ffmpeg', softSubArgs({ video: clean, srt, out: final }));
-      } else copyFileSync(clean, final);
+        const labeled = final.replace(/\.mp4$/, '.label.mp4');
+        if (label) await run('ffmpeg', burnArgs({ video: clean, subs: [], out: labeled, label }));
+        await run('ffmpeg', softSubArgs({ video: label ? labeled : clean, srt, out: final }));
+        rmSync(labeled, { force: true });
+      } else if (label) await run('ffmpeg', burnArgs({ video: clean, subs: [], out: final, label }));
+      else copyFileSync(clean, final);
 
       if (p.settings.bgm && existsSync(p.settings.bgm)) {
         const withBgm = final.replace(/\.mp4$/, '.bgm.mp4');
